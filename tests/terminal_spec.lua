@@ -470,5 +470,22 @@ describe("ToggleTerm tests:", function()
       assert.is.truthy(winhighlight:match("NormalFloat:ToggleTerm" .. term.id .. "NormalFloat"))
       assert.is.truthy(winhighlight:match("FloatBorder:ToggleTerm" .. term.id .. "FloatBorder"))
     end)
+
+    it("should use the size specified in Terminal:new()", function()
+      local target_size = 5
+      local term = Terminal:new({ size = target_size, direction = "horizontal" })
+      term:toggle()
+
+      assert.is_true(term:is_open())
+      local win_height = api.nvim_win_get_height(term.window)
+      assert.equal(target_size, win_height)
+    end)
+
+    it("should default to config size if not specified in Terminal:new()", function()
+      toggleterm.setup({ size = 12, direction = "horizontal", persist_size = false })
+      local term = Terminal:new({ direction = "horizontal" })
+      term:toggle()
+      assert.equal(12, api.nvim_win_get_height(term.window))
+    end)
   end)
 end)

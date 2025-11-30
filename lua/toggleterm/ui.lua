@@ -64,10 +64,12 @@ function M.has_saved_size(direction) return persistent[direction] ~= nil end
 --- list is skipped.
 --- @param size number?
 --- @param direction string?
-function M.get_size(size, direction)
+--- @param term Terminal?
+function M.get_size(size, direction, term)
   local valid_size = size ~= nil and size > 0
-  if not config.persist_size then return valid_size and size or config.size end
-  return valid_size and size or persistent[direction] or config.size
+  local term_size = term and term.size
+  if not config.persist_size then return valid_size and size or term_size or config.size end
+  return valid_size and size or term_size or persistent[direction] or config.size
 end
 
 local function hl(name) return "%#" .. name .. "#" end
@@ -405,7 +407,7 @@ end
 ---@param term Terminal
 ---@param size number?
 function M.resize_split(term, size)
-  size = M._resolve_size(M.get_size(size, term.direction), term)
+  size = M._resolve_size(M.get_size(size, term.direction, term), term)
   if config.persist_size and size then M.save_direction_size(term.direction, size) end
   vim.cmd(split_commands[term.direction].resize .. " " .. size)
 end
